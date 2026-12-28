@@ -1,16 +1,13 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
-  production: false
+  production: false,
+  storeName: 'Haat',
+  // The dev server forwards /api and /uploads to the backend (see proxy.conf.json).
+  // In production, serve both from the same domain or set full URLs here.
+  apiUrl: '/api',
+  filesUrl: '',
+  currency: 'INR',
+  locale: 'en-IN',
+  country: 'IN',
+  // Keep in step with "Customers can cancel while" in Admin > Settings: customers cannot read that setting.
+  cancellableStatuses: ['placed', 'confirmed'],
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

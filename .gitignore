@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Local list of uploaded sample photos
+/tools/demo-photos.json

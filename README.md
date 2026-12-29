@@ -16,6 +16,8 @@ Products without photos show a drawing chosen from their name (`src/app/shared/a
 
 The dev server forwards `/api` and `/uploads` to port 5000 (`proxy.conf.json`).
 
+To use the deployed API instead of a local one, run `npm run start:deployed` (`proxy.deployed.conf.json`). Changes you make then go to the deployed store.
+
 ## Settings
 
 `src/environments/environment.ts` (development) and `environment.prod.ts` (production) hold the store name, currency, country and API address.
@@ -24,7 +26,7 @@ The dev server forwards `/api` and `/uploads` to port 5000 (`proxy.conf.json`).
 ## Test and build
 
 - `npm test` runs the unit tests in Chrome.
-- `npm run build` writes the production files to `dist/`. Serve them from the same domain as the API, and send unknown paths to `index.html`.
+- `npm run build` writes the production files to `dist/`. Serve them from the same domain as the API, and send unknown paths to `index.html`. On Vercel, `vercel.json` does both; put the address of the API in it first.
 
 ## Where things are
 

@@ -28,8 +28,9 @@ function newKey(): string {
                 <label class="option" *ngFor="let o of q.shippingOptions" [class.on]="methodId === o.id"><input type="radio" name="method" [checked]="methodId === o.id" (change)="methodId = o.id; refresh()" />
                   <span><strong>{{ o.name }}</strong><br />{{ o.minDays }} to {{ o.maxDays }} days<ng-container *ngIf="o.description">. {{ o.description }}</ng-container></span><b>{{ o.charge ? (o.charge | money: q.currency) : 'Free' }}</b></label></section>
               <section *ngIf="q.shippingMethod && q.totals.grandTotal > 0"><h2>Payment</h2>
-                <label class="option" [class.on]="payment === 'online'"><input type="radio" name="payment" value="online" [(ngModel)]="payment" /><span><strong>Pay online</strong><br />You pay on the next page, after placing the order</span></label>
-                <label class="option" [class.on]="payment === 'cod'" [class.off]="!q.codAvailable"><input type="radio" name="payment" value="cod" [(ngModel)]="payment" [disabled]="!q.codAvailable" /><span><strong>Cash on delivery</strong><br />{{ q.codAvailable ? 'Pay the courier when your order arrives' : 'Not available for this order or delivery method' }}</span></label></section>
+                <label class="option" *ngIf="q.onlineAvailable" [class.on]="payment === 'online'"><input type="radio" name="payment" value="online" [(ngModel)]="payment" /><span><strong>Pay online</strong><br />You pay on the next page, after placing the order</span></label>
+                <label class="option" [class.on]="payment === 'cod'" [class.off]="!q.codAvailable"><input type="radio" name="payment" value="cod" [(ngModel)]="payment" [disabled]="!q.codAvailable" /><span><strong>Cash on delivery</strong><br />{{ q.codAvailable ? 'Pay the courier when your order arrives' : 'Not available for this order or delivery method' }}</span></label>
+                <p class="form-error" *ngIf="!canPay(q)">This order cannot be paid for with this delivery method. Please try another delivery method.</p></section>
               <section><h2>Extras</h2>
                 <app-field label="Note for the store" [optional]="true"><textarea rows="2" maxlength="500" [(ngModel)]="note"></textarea></app-field>
                 <label class="check"><input type="checkbox" [(ngModel)]="gift" /> This is a gift</label>
@@ -41,7 +42,7 @@ function newKey(): string {
               <app-totals [totals]="q.totals" [currency]="q.currency" [coupon]="q.coupon" [delivery]="!!q.shippingMethod"></app-totals>
               <p class="form-error" *ngIf="q.couponError">{{ q.couponError }}. <a routerLink="/cart">Change it in your cart</a></p>
               <p class="form-error" *ngIf="error" role="alert">{{ error }}</p>
-              <button type="button" class="btn primary cta large" [disabled]="busy || !q.canCheckout" (click)="place()">{{ placing ? 'Placing order' : payment === 'online' && q.totals.grandTotal > 0 ? 'Place order and pay' : 'Place order' }}</button>
+              <button type="button" class="btn primary cta large" [disabled]="busy || !q.canCheckout || !canPay(q)" (click)="place()">{{ placing ? 'Placing order' : payment === 'online' && q.totals.grandTotal > 0 ? 'Place order and pay' : 'Place order' }}</button>
               <a routerLink="/cart">Edit cart</a></ng-container>
             <ng-template #pickAddress><p>{{ error || (busy ? 'Working out your total' : 'Add a delivery address to see your total.') }}</p><button type="button" class="btn" *ngIf="error" (click)="refresh()">Try again</button></ng-template></aside>
         </div>
@@ -98,11 +99,13 @@ export class CheckoutComponent implements OnInit {
         if (!this.auth.can('orders.place')) this.auth.reload().subscribe({ error: () => undefined });
         this.empty = !q.items.length;
         if (!q.shippingMethod && q.shippingOptions?.length) { this.methodId = q.shippingOptions[0].id; this.refresh(keepError); return; }
-        if (!q.codAvailable) this.payment = 'online';
+        if (!q.onlineAvailable) this.payment = 'cod';
+        else if (!q.codAvailable) this.payment = 'online';
       },
       error: (e) => { if (request === this.latest) { this.busy = false; this.quote = undefined; this.error = errorMessage(e); } },
     });
   }
+  canPay(q: Checkout): boolean { return q.onlineAvailable || q.codAvailable || q.totals.grandTotal === 0; }
   place(): void {
     if (this.placing) return;
     const total = this.quote!.totals.grandTotal;

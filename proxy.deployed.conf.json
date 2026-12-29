@@ -1,0 +1,4 @@
+{
+  "/api": { "target": "https://ecomprojectbackend-outx.onrender.com", "secure": true, "changeOrigin": true },
+  "/uploads": { "target": "https://ecomprojectbackend-outx.onrender.com", "secure": true, "changeOrigin": true }
+}

@@ -43,7 +43,7 @@ export interface Cart {
   currency: string; items: CartItem[]; coupon: string | null; couponCode?: string | null; couponError?: string;
   shippingOptions?: ShippingOption[]; shippingMethod?: ShippingOption | null; totals: Totals; canCheckout: boolean;
 }
-export interface Checkout extends Cart { deliveryAvailable: boolean; codAvailable: boolean; }
+export interface Checkout extends Cart { deliveryAvailable: boolean; codAvailable: boolean; onlineAvailable: boolean; }
 export interface WishlistItem {
   itemId: string; product: CartItem['product']; variant: CartItem['variant']; unitPrice: number; availableQuantity: number;
   issues: CartIssue[]; isAvailable: boolean;

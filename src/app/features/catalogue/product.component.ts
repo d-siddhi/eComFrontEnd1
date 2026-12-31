@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,28 +6,34 @@ import { environment } from '../../../environments/environment';
 import { ApiService, errorCode, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../core/cart.service';
+import { PhotosService } from '../../core/photos.service';
 import { FeedbackService } from '../../core/feedback.service';
-import { Page, Product, Review, StockAlert, Variant, WishlistItem } from '../../core/models';
+import { Attribute, Page, Product, Review, ReviewSummary, StockAlert, Variant, WishlistItem } from '../../core/models';
+
+/** How long each photo stays. */
+const PHOTO_MS = 4000;
 
 @Component({
   selector: 'app-product',
   template: `
     <div class="wrap page" *ngIf="product as p; else wait">
-      <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/products">All products</a><ng-container *ngIf="p.category"> / <a routerLink="/products" [queryParams]="{ category: p.category.slug }">{{ p.category.name }}</a></ng-container></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/products">All products</a><ng-container *ngIf="p.category"><app-icon name="right" [size]="14"></app-icon><a routerLink="/products" [queryParams]="{ category: p.category.slug }">{{ p.category.name }}</a></ng-container></nav>
       <div class="card product">
-        <div class="gallery">
-          <div class="thumbs" *ngIf="p.images.length > 1"><button type="button" *ngFor="let i of p.images; let n = index" [class.on]="photo === i.url" (click)="photo = i.url" [attr.aria-label]="'Show image ' + (n + 1)"><app-photo [url]="i.url" [seed]="p.name"></app-photo></button></div>
-          <app-photo class="main-photo" [url]="photo" [alt]="p.name" [seed]="p.name"></app-photo>
+        <div class="gallery" (pointerenter)="rest($event)" (pointerleave)="rest($event)" (focusin)="rest($event)" (focusout)="rest($event)">
+          <div class="thumbs" *ngIf="photos.length > 1"><button type="button" *ngFor="let url of photos; let n = index" [class.on]="photo === url" (click)="choose(url)" (mouseenter)="choose(url)" [attr.aria-label]="'Show photo ' + (n + 1)"><app-photo [url]="url" [seed]="p.name"></app-photo></button></div>
+          <div class="frame"><button type="button" class="main-photo" (click)="zoom()" [attr.aria-label]="'Open photos of ' + p.name + ' to zoom'">
+              <app-photo *ngFor="let url of photos" [class.on]="url === photo" [url]="url" [seed]="p.name"></app-photo><span class="hint"><app-icon name="zoom" [size]="16"></app-icon> Zoom</span></button>
+            <button type="button" class="play" *ngIf="photos.length > 1" (click)="togglePhotos()" [attr.aria-label]="moving ? 'Stop changing photos' : 'Change photos automatically'"><app-icon [name]="moving ? 'pause' : 'play'" [size]="16"></app-icon></button></div>
         </div>
         <div class="buy">
           <h1>{{ p.name }}</h1>
-          <a class="brand" *ngIf="p.brand" routerLink="/products" [queryParams]="{ brand: p.brand.slug }">More from {{ p.brand.name }}</a>
-          <a class="to-reviews" *ngIf="p.ratingCount" [routerLink]="[]" fragment="reviews"><app-stars [value]="p.ratingAverage" [count]="p.ratingCount"></app-stars></a>
+          <div class="product-meta"><a class="to-reviews" *ngIf="p.ratingCount; else unrated" [routerLink]="[]" fragment="reviews"><app-stars [value]="p.ratingAverage" [count]="p.ratingCount"></app-stars></a><ng-template #unrated><span class="muted">No ratings yet</span></ng-template>
+            <a class="btn small brand-button" *ngIf="p.brand" routerLink="/products" [queryParams]="{ brand: p.brand.slug }"><app-icon name="tag" [size]="16"></app-icon>More from {{ p.brand.name }}<app-icon name="right" [size]="14"></app-icon></a></div>
           <div class="price-block"><p class="price big">{{ price | money }} <ng-container *ngIf="was > price"><s>{{ was | money }}</s> <em>{{ off }}% off</em></ng-container></p>
             <p class="save" *ngIf="was > price">You save {{ was - price | money }}</p></div>
           <fieldset class="choice" *ngFor="let g of groups"><legend>{{ g.name }}<span *ngIf="picked[g.name]">: {{ picked[g.name] }}</span></legend>
             <button type="button" *ngFor="let v of g.values" [class.on]="picked[g.name] === v" [class.gone]="!possible(g.name, v)" [attr.aria-pressed]="picked[g.name] === v" (click)="pick(g.name, v)">{{ v }}</button></fieldset>
-          <p *ngIf="p.shortDescription">{{ p.shortDescription }}</p>
+          <p *ngIf="p.shortDescription && p.shortDescription !== p.description">{{ p.shortDescription }}</p>
           <div class="highlights" *ngIf="p.attributes.length"><h2>Highlights</h2><dl><div *ngFor="let a of p.attributes.slice(0, 6)"><dt>{{ a.name }}</dt><dd>{{ a.value }}</dd></div></dl></div>
         </div>
         <aside class="buy-box" aria-label="Buy this product">
@@ -46,16 +52,19 @@ import { Page, Product, Review, StockAlert, Variant, WishlistItem } from '../../
             <li class="muted">SKU {{ variant?.sku || p.sku }}</li></ul>
         </aside>
       </div>
-      <app-shelf title="Similar products" [products]="similar" [query]="{ category: p.category?.slug }"></app-shelf>
-      <section class="card about" *ngIf="p.description || p.attributes.length"><h2>About this product</h2><p class="prose" *ngIf="p.description">{{ p.description }}</p>
-        <dl class="specs" *ngIf="p.attributes.length"><div *ngFor="let a of p.attributes"><dt>{{ a.name }}</dt><dd>{{ a.value }}</dd></div></dl></section>
+      <nav class="card section-tabs" aria-label="On this page"><a *ngIf="p.description" [routerLink]="[]" fragment="about">About</a><a [routerLink]="[]" fragment="specifications">Specifications</a><a [routerLink]="[]" fragment="reviews">Reviews<ng-container *ngIf="p.ratingCount"> ({{ p.ratingCount }})</ng-container></a></nav>
+      <div class="card details" [class.single]="!p.description">
+        <section id="about" *ngIf="p.description"><h2>About this product</h2><p class="prose">{{ p.description }}</p></section>
+        <section id="specifications"><h2>Specifications</h2><ng-container *ngFor="let g of specs"><h3>{{ g.title }}</h3><dl class="specs"><div *ngFor="let row of g.rows"><dt>{{ row.name }}</dt><dd>{{ row.value }}</dd></div></dl></ng-container></section></div>
 
-      <section id="reviews" class="card reviews"><div class="section-head"><h2>Reviews</h2>
+      <section id="reviews" class="card reviews"><div class="section-head"><h2>Ratings and reviews</h2>
           <label class="inline" *ngIf="(reviews?.pagination?.total || 0) > 1">Sort by <select [(ngModel)]="sort" (ngModelChange)="loadReviews(1)"><option value="newest">Newest</option><option value="highest">Highest rated</option><option value="lowest">Lowest rated</option></select></label></div>
         <div class="review-columns"><div>
+          <div class="rating-summary" *ngIf="reviews?.summary as s"><ng-container *ngIf="s.count"><p><strong>{{ s.average | number: '1.1-1' }}</strong><span aria-hidden="true">★</span><span class="muted">{{ s.count | number }} {{ s.count === 1 ? 'rating' : 'ratings' }}</span></p>
+            <ul><li *ngFor="let n of [5, 4, 3, 2, 1]"><span>{{ n }} ★</span><i><b [class.low]="n < 3" [style.width.%]="(s.stars[n] / s.count) * 100"></b></i><span class="muted">{{ s.stars[n] | number }}</span></li></ul></ng-container></div>
           <p *ngIf="reviews && !reviews.data.length">No reviews yet. If you have received this product, you can write the first one.</p>
           <article *ngFor="let r of reviews?.data"><app-stars [value]="r.rating"></app-stars><h3 *ngIf="r.title">{{ r.title }}</h3><p *ngIf="r.comment">{{ r.comment }}</p>
-            <div class="photo-row" *ngIf="r.images.length"><a *ngFor="let i of r.images" [href]="i | file" target="_blank" rel="noopener"><app-photo [url]="i" alt="Photo from the reviewer" [seed]="i"></app-photo></a></div>
+            <div class="photo-row" *ngIf="r.images.length"><app-zoom-photo *ngFor="let i of r.images; let n = index" [url]="i" [name]="'Photo from ' + r.reviewerName" [images]="r.images" [index]="n"></app-zoom-photo></div>
             <p class="muted">{{ r.reviewerName }}, {{ r.createdAt | date: 'd MMMM y' }} <button type="button" class="link" *ngIf="auth.isSignedIn" (click)="report(r)">Report</button></p></article>
           <app-pager [info]="reviews?.pagination" (go)="loadReviews($event)"></app-pager></div>
           <form class="panel" *ngIf="auth.isSignedIn && !reviewSent; else reviewNote" [formGroup]="reviewForm" (ngSubmit)="sendReview()"><h3>Write a review</h3>
@@ -65,22 +74,31 @@ import { Page, Product, Review, StockAlert, Variant, WishlistItem } from '../../
             <p class="form-error" *ngIf="reviewError" role="alert">{{ reviewError }}</p><button class="btn primary" [disabled]="reviewBusy">Send review</button></form>
           <ng-template #reviewNote><p class="panel" *ngIf="reviewSent; else signIn">Thank you. Your review will appear once it has been checked.</p></ng-template>
           <ng-template #signIn><p class="panel"><a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">Sign in</a> to review a product you have received.</p></ng-template></div></section>
+      <app-shelf title="Similar products" [products]="similar" [query]="{ category: p.category?.slug }"></app-shelf>
     </div>
     <ng-template #wait><div class="wrap page"><app-empty *ngIf="missing; else loading" icon="search" title="This product is not available" text="It may have been withdrawn from sale."><a class="btn primary" routerLink="/products">Browse products</a></app-empty>
       <ng-template #loading><app-loader [error]="error" (retry)="load()"></app-loader></ng-template></div></ng-template>`,
 })
-export class ProductComponent implements OnInit {
+export class ProductComponent implements OnInit, OnDestroy {
   product?: Product;
   groups: { name: string; values: string[] }[] = [];
   picked: Record<string, string> = {};
   variant: Variant | null = null;
-  photo?: string;
+  /** Every photo of the product and its options. A product without photos has one empty entry, shown as a drawing. */
+  photos: string[] = [];
+  photo = '';
+  /** They chose an option with its own photo, so that photo stays. */
+  private held = false;
+  /** Someone is pointing at the photos or using them with the keyboard. */
+  private resting = false;
+  private timer?: ReturnType<typeof setInterval>;
+  specs: { title: string; rows: Attribute[] }[] = [];
   quantity = 1;
   similar: Product[] = [];
   savedId = '';
   alerts: StockAlert[] = [];
   alertBusy = false;
-  reviews?: Page<Review>;
+  reviews?: Page<Review> & { summary?: ReviewSummary };
   sort = 'newest';
   reviewSent = false;
   reviewBusy = false;
@@ -90,9 +108,10 @@ export class ProductComponent implements OnInit {
   missing = false;
   error = '';
   private slug = '';
-  constructor(public auth: AuthService, public router: Router, private api: ApiService, private cart: CartService, private feedback: FeedbackService, private route: ActivatedRoute, private fb: FormBuilder, private title: Title) {}
+  constructor(private gallery: PhotosService, public auth: AuthService, public router: Router, private api: ApiService, private cart: CartService, private feedback: FeedbackService, private route: ActivatedRoute, private fb: FormBuilder, private title: Title) {}
 
   ngOnInit(): void { this.route.paramMap.subscribe((p) => { this.slug = p.get('slug')!; this.load(); }); }
+  ngOnDestroy(): void { clearInterval(this.timer); }
   load(): void {
     this.product = undefined;
     this.error = '';
@@ -117,8 +136,31 @@ export class ProductComponent implements OnInit {
     this.picked = this.match({ ...this.picked, [name]: value }) ? { ...this.picked, [name]: value } : { [name]: value };
     this.variant = Object.keys(this.picked).length === this.groups.length ? this.match(this.picked) ?? null : null;
     this.quantity = Math.max(1, Math.min(this.quantity, this.available || 1));
-    if (this.variant?.imageUrl) this.photo = this.variant.imageUrl;
+    // Stay on the photo of the option they chose.
+    if (this.variant?.imageUrl) { this.photo = this.variant.imageUrl; this.held = true; }
   }
+  choose(url: string): void { this.photo = url; this.startPhotos(); }
+  rest(e: Event): void {
+    if (e instanceof PointerEvent && e.pointerType !== 'mouse') return;
+    this.resting = e.type === 'pointerenter' || (e.type === 'focusin' && (e.target as HTMLElement).matches(':focus-visible'));
+    this.startPhotos();
+  }
+  /** Starts the wait again, so a photo someone just chose gets its full time. */
+  private startPhotos(): void {
+    clearInterval(this.timer);
+    if (this.photos.length < 2) return;
+    this.timer = setInterval(() => {
+      if (this.moving && !this.resting && !this.gallery.view$.value && !document.hidden) this.photo = this.photos[(this.photos.indexOf(this.photo) + 1) % this.photos.length];
+    }, PHOTO_MS);
+  }
+  get moving(): boolean { return this.gallery.moving$.value && !this.held; }
+  togglePhotos(): void {
+    if (this.moving) this.gallery.toggle();
+    else { this.held = false; if (!this.gallery.moving$.value) this.gallery.toggle(); }
+    this.startPhotos();
+  }
+  /** Opens the photo large. The page then keeps showing the one last looked at. */
+  zoom(): void { this.gallery.open(this.photos, this.product!.name, this.photos.indexOf(this.photo), (n) => this.choose(this.photos[n])); }
   addToCart(checkout = false): void {
     if (!this.auth.isSignedIn) {
       this.cart.addAfterSignIn(this.product!, this.variant, this.quantity);
@@ -169,7 +211,12 @@ export class ProductComponent implements OnInit {
   private show(p: Product): void {
     this.product = p;
     this.title.setTitle(`${p.name} · ${environment.storeName}`);
-    this.photo = (p.images.find((i) => i.isPrimary) ?? p.images[0])?.url;
+    const urls = [...p.images.map((i) => i.url), ...(p.variants ?? []).map((v) => v.imageUrl ?? '')].filter(Boolean);
+    this.photos = urls.length ? [...new Set(urls)] : [''];
+    this.photo = p.images.find((i) => i.isPrimary)?.url ?? this.photos[0];
+    this.held = false;
+    this.startPhotos();
+    this.specs = this.specsOf(p);
     this.variant = null;
     this.picked = {};
     this.quantity = 1;
@@ -185,6 +232,19 @@ export class ProductComponent implements OnInit {
     this.api.post('/users/me/recently-viewed', { product: p._id }).subscribe({ error: () => undefined });
     this.api.get<StockAlert[]>('/stock-alerts').subscribe({ next: (l) => (this.alerts = l), error: () => undefined });
     this.api.get<WishlistItem[]>('/wishlist').subscribe({ next: (l) => this.findSaved(l), error: () => undefined });
+  }
+  /** Everything the store knows about the product, leaving out what is empty. */
+  private specsOf(p: Product): { title: string; rows: Attribute[] }[] {
+    const row = (name: string, value?: string | number | null | false): Attribute[] => (value ? [{ name, value: String(value) }] : []);
+    const size = p.dimensionsCm;
+    const options = new Map<string, Set<string>>();
+    (p.variants ?? []).forEach((v) => v.attributes.forEach((a) => options.set(a.name, (options.get(a.name) ?? new Set()).add(a.value))));
+    const weight = p.weightGrams ?? 0;
+    return [
+      { title: 'Product details', rows: [...row('Brand', p.brand?.name), ...row('Category', p.category?.name), ...p.attributes, ...[...options].flatMap(([name, values]) => row(`${name} options`, [...values].join(', '))), ...row('Product code', p.sku)] },
+      { title: 'Size and weight', rows: [...row('Length × width × height', !!size?.length && !!size.width && !!size.height && `${size.length} × ${size.width} × ${size.height} cm`), ...row('Weight', weight >= 1000 ? `${Number((weight / 1000).toFixed(2))} kg` : weight && `${weight} g`)] },
+      { title: 'Buying information', rows: [...row('Warranty', p.warranty), ...row('Returns', p.isReturnable ? (p.returnWindowDays ? `Within ${p.returnWindowDays} days of delivery` : 'Accepted') : 'Not accepted'), ...row('Sold by', p.soldBy ?? environment.storeName)] },
+    ].filter((g) => g.rows.length);
   }
   private findSaved(list: WishlistItem[]): void { this.savedId = list.find((i) => i.product?.id === this.product?._id)?.itemId ?? ''; }
   private match(picked: Record<string, string>, stocked = false): Variant | undefined {

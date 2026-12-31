@@ -49,12 +49,12 @@ export class OrdersComponent implements OnInit {
       <p *ngIf="o.estimatedDeliveryAt && !o.deliveredAt && o.status !== 'cancelled' && o.status !== 'returned'">Expected by <strong>{{ o.shipment?.estimatedDeliveryAt || o.estimatedDeliveryAt | date: 'EEEE, d MMMM' }}</strong></p>
       <div class="actions"><button type="button" class="btn primary" *ngIf="mine && !payable" [disabled]="busy" (click)="buyAgain()">{{ busy ? 'Adding to cart' : 'Buy again' }}</button><a class="btn" *ngIf="invoiced" [routerLink]="['/orders', o._id, 'invoice']">Invoice</a><button type="button" class="btn" *ngIf="mine && cancellable" (click)="cancel()">Cancel order</button>
         <a class="btn" *ngIf="mine && returnable" routerLink="/returns/new" [queryParams]="{ order: o._id }">Return or replace items</a><a class="btn" routerLink="/support/new" [queryParams]="{ order: o._id, number: o.orderNumber }">Get help</a></div>
-      <ul class="lines"><li *ngFor="let i of o.items"><app-photo [url]="i.imageUrl" [seed]="i.name"></app-photo><div class="line-text"><a [routerLink]="['/products', i.product]"><strong>{{ i.name }}</strong></a><span class="muted" *ngIf="i.attributes.length">{{ i.attributes | options }}</span><span class="muted">{{ i.quantity }} × {{ i.unitPrice | money: o.currency }}</span>
-        <a *ngIf="mine && o.deliveredAt" [routerLink]="['/products', i.product]" fragment="reviews">Write a review</a></div><strong class="line-total">{{ i.lineTotal | money: o.currency }}</strong></li></ul>
+      <ul class="lines"><li *ngFor="let i of o.items"><app-zoom-photo [url]="i.imageUrl" [name]="i.name"></app-zoom-photo><div class="line-text"><a [routerLink]="['/products', i.product]"><strong>{{ i.name }}</strong></a><span class="muted" *ngIf="i.attributes.length">{{ i.attributes | options }}</span><span class="muted">{{ i.quantity }} × {{ i.unitPrice | money: o.currency }}</span>
+        <a class="btn small" *ngIf="mine && o.deliveredAt" [routerLink]="['/products', i.product]" fragment="reviews">Write a review</a></div><strong class="line-total">{{ i.lineTotal | money: o.currency }}</strong></li></ul>
       <div class="columns">
         <section><h2>Delivery</h2><address>{{ o.shippingAddress.recipientName }}<br />{{ o.shippingAddress.line1 }}<br /><ng-container *ngIf="o.shippingAddress.line2">{{ o.shippingAddress.line2 }}<br /></ng-container>{{ o.shippingAddress.city }}, {{ o.shippingAddress.state }} {{ o.shippingAddress.postalCode }}<br />{{ o.shippingAddress.phone }}</address>
           <p>{{ o.shippingMethod.name }} delivery</p>
-          <p *ngIf="o.shipment as s">{{ s.courier }}<ng-container *ngIf="s.trackingNumber">, tracking number {{ s.trackingNumber }}</ng-container><br /><a *ngIf="s.trackingUrl" [href]="s.trackingUrl" target="_blank" rel="noopener">Track on the courier’s site</a></p>
+          <p *ngIf="o.shipment as s">{{ s.courier }}<ng-container *ngIf="s.trackingNumber">, tracking number {{ s.trackingNumber }}</ng-container><br /><a class="btn small" *ngIf="s.trackingUrl" [href]="s.trackingUrl" target="_blank" rel="noopener">Track on the courier’s site</a></p>
           <ng-container *ngIf="o.shipment"><h3>Tracking</h3><app-timeline [events]="o.shipment.events"></app-timeline></ng-container></section>
         <section><h2>Payment</h2><p>{{ o.paymentMethod === 'cod' ? 'Cash on delivery' : 'Online payment' }} <app-status [value]="o.paymentStatus"></app-status></p><app-totals [totals]="o.totals" [currency]="o.currency" [coupon]="o.coupon?.code" [delivery]="true"></app-totals></section>
         <section><h2>History</h2><app-timeline [events]="o.statusHistory"></app-timeline></section></div>
@@ -100,8 +100,8 @@ interface Payment { _id: string; provider: string; amount: number; currency: str
         <p class="form-error" *ngIf="failed" role="alert">The payment did not go through. Your order is still held for you, so you can try again.</p>
         <div class="actions"><button type="button" class="btn primary cta large" [disabled]="busy" (click)="simulate('success')">{{ busy ? 'Checking payment' : 'Complete test payment' }}</button><button type="button" class="btn" [disabled]="busy" (click)="simulate('failed')">Test a failed payment</button></div></ng-container>
       <ng-template #gateway><p>Finish the payment with {{ p.provider }}, then check its status here.</p><a class="btn primary" [routerLink]="['/orders', id]">Check order status</a></ng-template>
-      <p><a [routerLink]="['/orders', id]">Pay later</a></p></div>
-    <ng-template #wait><app-loader [error]="error" (retry)="start()"></app-loader><p *ngIf="error"><a [routerLink]="['/orders', id]">Back to the order</a></p></ng-template>`,
+      <p><a class="btn" [routerLink]="['/orders', id]">Pay later</a></p></div>
+    <ng-template #wait><app-loader [error]="error" (retry)="start()"></app-loader><p *ngIf="error"><a class="btn" [routerLink]="['/orders', id]">Back to the order</a></p></ng-template>`,
 })
 export class PayComponent implements OnInit {
   readonly id = this.route.snapshot.paramMap.get('id')!;
@@ -132,7 +132,7 @@ export class PayComponent implements OnInit {
 @Component({
   template: `
     <ng-container *ngIf="invoice as i; else wait">
-      <div class="actions no-print"><button type="button" class="btn primary" (click)="print()">Print or save as PDF</button><a [routerLink]="['/orders', id]">Back to the order</a></div>
+      <div class="actions no-print"><button type="button" class="btn primary" (click)="print()">Print or save as PDF</button><a class="btn" [routerLink]="['/orders', id]">Back to the order</a></div>
       <article class="invoice">
         <div class="section-head"><div><h1>Invoice</h1><p>Order {{ i.orderNumber }}<br />{{ i.createdAt | date: 'd MMMM y' }}</p></div>
           <address><strong>{{ i.store.name }}</strong><ng-container *ngIf="i.store.email"><br />{{ i.store.email }}</ng-container><ng-container *ngIf="i.store.phone"><br />{{ i.store.phone }}</ng-container><ng-container *ngIf="i.store.taxNumber"><br />Tax number {{ i.store.taxNumber }}</ng-container></address></div>
@@ -142,7 +142,7 @@ export class PayComponent implements OnInit {
           <tbody><tr *ngFor="let l of i.items"><td>{{ l.name }}<small class="muted">{{ l.sku }}<ng-container *ngIf="l.attributes.length">, {{ l.attributes | options }}</ng-container></small><small class="muted" *ngIf="l.soldBy">Sold by {{ l.soldBy }}</small></td><td class="num">{{ l.unitPrice | money: i.currency }}</td><td class="num">{{ l.quantity }}</td><td class="num" *ngIf="discounted">{{ l.discount | money: i.currency }}</td><td class="num" *ngIf="i.totals.tax">{{ l.taxAmount | money: i.currency }}<small class="muted">{{ l.taxRate }}%</small></td><td class="num">{{ l.lineTotal | money: i.currency }}</td></tr></tbody></table></div>
         <div class="invoice-end"><p>{{ i.paymentMethod === 'cod' ? 'Cash on delivery' : 'Online payment' }} <app-status [value]="i.paymentStatus"></app-status></p><app-totals [totals]="i.totals" [currency]="i.currency" [coupon]="i.couponCode" [delivery]="true"></app-totals></div>
       </article></ng-container>
-    <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader><p *ngIf="error"><a [routerLink]="['/orders', id]">Back to the order</a></p></ng-template>`,
+    <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader><p *ngIf="error"><a class="btn" [routerLink]="['/orders', id]">Back to the order</a></p></ng-template>`,
 })
 export class InvoiceComponent implements OnInit {
   readonly id = this.route.snapshot.paramMap.get('id')!;

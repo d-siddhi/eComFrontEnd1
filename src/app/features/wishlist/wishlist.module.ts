@@ -10,12 +10,12 @@ import { SharedModule } from '../../shared/shared.module';
   template: `
     <h1>Wishlist</h1>
     <ng-container *ngIf="items; else wait">
-      <ul class="lines" *ngIf="items.length; else empty"><li *ngFor="let i of items"><app-photo [url]="i.product?.imageUrl" [seed]="i.product?.name || ''"></app-photo>
+      <ul class="lines" *ngIf="items.length; else empty"><li *ngFor="let i of items"><app-zoom-photo [url]="i.product?.imageUrl" [name]="i.product?.name || ''"></app-zoom-photo>
         <div class="line-text"><a *ngIf="i.product; else gone" [routerLink]="['/products', i.product.slug]"><strong>{{ i.product.name }}</strong></a><ng-template #gone><strong>Withdrawn product</strong></ng-template>
           <span class="muted" *ngIf="i.variant">{{ i.variant.attributes | options }}</span><span>{{ i.unitPrice | money }}</span><span class="issue" [class.blocking]="!i.isAvailable" *ngIf="problem(i) as p">{{ p }}</span></div>
         <div class="line-actions"><button type="button" class="btn small" *ngIf="i.isAvailable" [disabled]="busy" (click)="move(i)">{{ needsChoice(i) ? 'Choose options' : 'Move to cart' }}</button><button type="button" class="link" [disabled]="busy" (click)="remove(i)">Remove</button></div></li></ul>
       <section *ngIf="alerts.length"><h2>Waiting for stock</h2><p class="muted">We will tell you when these are back.</p>
-        <ul class="lines"><li *ngFor="let a of alerts"><app-photo [url]="a.product.imageUrl" [seed]="a.product.name"></app-photo><div class="line-text"><a [routerLink]="['/products', a.product.slug]"><strong>{{ a.product.name }}</strong></a><span class="muted" *ngIf="a.variant">{{ a.variant.attributes | options }}</span></div>
+        <ul class="lines"><li *ngFor="let a of alerts"><app-zoom-photo [url]="a.product.imageUrl" [name]="a.product.name"></app-zoom-photo><div class="line-text"><a [routerLink]="['/products', a.product.slug]"><strong>{{ a.product.name }}</strong></a><span class="muted" *ngIf="a.variant">{{ a.variant.attributes | options }}</span></div>
           <div class="line-actions"><button type="button" class="link" [disabled]="busy" (click)="stopWaiting(a)">Stop waiting</button></div></li></ul></section>
     </ng-container>
     <ng-template #empty><app-empty icon="heart" title="Nothing saved yet" text="Use “Save to wishlist” on any product to keep it here."><a class="btn primary" routerLink="/products">Browse products</a></app-empty></ng-template>

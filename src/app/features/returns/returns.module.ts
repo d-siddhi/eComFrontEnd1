@@ -90,7 +90,7 @@ export class NewReturnComponent implements OnInit {
 @Component({
   template: `
     <ng-container *ngIf="request as r; else wait">
-      <div class="section-head"><div><h1>Return {{ r.returnNumber }}</h1><p class="muted">{{ r.type | label }} requested {{ r.createdAt | date: 'd MMMM y' }}. <a [routerLink]="['/orders', r.order]">View order</a></p></div><app-status [value]="r.status"></app-status></div>
+      <div class="section-head"><div><h1>Return {{ r.returnNumber }}</h1><p class="muted">{{ r.type | label }} requested {{ r.createdAt | date: 'd MMMM y' }}. <a class="btn small" [routerLink]="['/orders', r.order]">View order</a></p></div><app-status [value]="r.status"></app-status></div>
       <form class="notice" *ngIf="r.status === 'info_requested'" (ngSubmit)="reply()"><h2>We need more information</h2><p>{{ r.decisionNote }}</p>
         <app-field label="Your answer"><textarea rows="3" name="answer" maxlength="1000" [(ngModel)]="answer"></textarea></app-field><app-image-input name="images" [multiple]="true" [(ngModel)]="images"></app-image-input>
         <button class="btn primary" [disabled]="busy || !answer.trim()">Send answer</button></form>
@@ -99,7 +99,7 @@ export class NewReturnComponent implements OnInit {
       <p class="notice" *ngIf="r.replacementTrackingNumber">Your replacement is on its way with {{ r.replacementCourier }}, tracking number {{ r.replacementTrackingNumber }}.</p>
       <div class="table-wrap"><table><thead><tr><th>Item</th><th>Reason</th><th class="num">Quantity</th><th class="num">Refund</th></tr></thead><tbody><tr *ngFor="let i of r.items"><td>{{ i.name }}<br /><span class="muted">{{ i.sku }}</span></td><td>{{ i.reason | label }}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.refundAmount ? (i.refundAmount | money) : '–' }}</td></tr></tbody></table></div>
       <p *ngIf="r.description">{{ r.description }}</p>
-      <div class="photo-row" *ngIf="r.images.length"><a *ngFor="let i of r.images" [href]="i | file" target="_blank" rel="noopener"><app-photo [url]="i" alt="Your photo" [seed]="i"></app-photo></a></div>
+      <div class="photo-row" *ngIf="r.images.length"><app-zoom-photo *ngFor="let i of r.images; let n = index" [url]="i" name="Your photo" [images]="r.images" [index]="n"></app-zoom-photo></div>
       <h2>History</h2><app-timeline [events]="r.statusHistory"></app-timeline>
     </ng-container>
     <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader></ng-template>`,

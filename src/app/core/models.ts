@@ -23,8 +23,11 @@ export interface Product {
   price: number; compareAtPrice?: number; hasVariants: boolean; warranty?: string; isReturnable: boolean; returnWindowDays?: number;
   status: string; ratingAverage: number; ratingCount: number; soldCount: number; availableQuantity: number; inStock: boolean;
   discountPercent?: number; variants?: Variant[]; soldBy?: string; seller?: string;
+  weightGrams?: number; dimensionsCm?: { length?: number; width?: number; height?: number };
 }
 export interface StockAlert { _id: string; product: { id: string; name: string; slug: string; imageUrl?: string }; variant: { id: string; attributes: Attribute[] } | null; }
+/** How many approved reviews gave each number of stars. */
+export interface ReviewSummary { average: number; count: number; stars: Record<string, number>; }
 export interface Review { _id: string; reviewerName: string; rating: number; title?: string; comment?: string; images: string[]; createdAt: string; }
 
 export interface CartIssue { code: string; message: string; blocking: boolean; }

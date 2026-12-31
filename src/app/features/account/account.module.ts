@@ -17,7 +17,7 @@ interface Dashboard { recentOrders: { _id: string; orderNumber: string; status: 
     <p class="notice" *ngIf="auth.user && !auth.user.isEmailVerified">Your email address is not confirmed yet. <button type="button" class="link" (click)="resend()" [disabled]="sent">{{ sent ? 'Link sent' : 'Send the link again' }}</button></p>
     <ng-container *ngIf="data as d; else wait">
       <div class="quick"><a routerLink="/wishlist"><b>{{ d.savedItemCount }}</b> saved {{ d.savedItemCount === 1 ? 'item' : 'items' }}</a><a routerLink="/profile/notifications"><b>{{ d.unreadNotifications }}</b> unread {{ d.unreadNotifications === 1 ? 'notification' : 'notifications' }}</a></div>
-      <div class="section-head"><h2>Recent orders</h2><a routerLink="/orders" *ngIf="d.recentOrders.length">See all</a></div>
+      <div class="section-head"><h2>Recent orders</h2><a class="btn small" routerLink="/orders" *ngIf="d.recentOrders.length">See all</a></div>
       <ul class="records" *ngIf="d.recentOrders.length; else none"><li *ngFor="let o of d.recentOrders"><a [routerLink]="['/orders', o._id]"><span class="grow"><strong>{{ o.orderNumber }}</strong><span class="muted">{{ o.createdAt | date: 'd MMM y' }}</span></span><app-status [value]="o.status"></app-status><b>{{ o.totals.grandTotal | money: o.currency }}</b></a></li></ul>
       <ng-template #none><p>You have not ordered anything yet. <a routerLink="/products">Browse products</a></p></ng-template>
       <ng-container *ngIf="d.recentlyViewed.length"><h2>Recently viewed</h2><div class="product-grid"><app-product-card *ngFor="let p of d.recentlyViewed.slice(0, 4)" [product]="p"></app-product-card></div></ng-container>
@@ -82,8 +82,8 @@ export class NotificationsComponent implements OnInit {
       <app-field label="Phone" [optional]="true" [control]="profile.controls.phone"><input type="tel" formControlName="phone" autocomplete="tel" /></app-field><label class="check"><input type="checkbox" formControlName="marketingOptIn" /> Email me about offers</label></div>
       <p class="muted">Your email address is {{ auth.user?.email }}</p><p class="form-error" *ngIf="profileError" role="alert">{{ profileError }}</p><button class="btn primary">Save details</button></form>
     <form class="narrow" [formGroup]="password" (ngSubmit)="savePassword()" novalidate><h2>Password</h2>
-      <app-field label="Current password" [control]="password.controls.currentPassword"><input type="password" formControlName="currentPassword" autocomplete="current-password" /></app-field>
-      <app-field label="New password" hint="At least 8 characters, with a letter and a number" [control]="password.controls.newPassword"><input type="password" formControlName="newPassword" autocomplete="new-password" /></app-field>
+      <app-field label="Current password" [control]="password.controls.currentPassword"><app-secret><input type="password" formControlName="currentPassword" autocomplete="current-password" /></app-secret></app-field>
+      <app-field label="New password" hint="At least 8 characters, with a letter and a number" [control]="password.controls.newPassword"><app-secret><input type="password" formControlName="newPassword" autocomplete="new-password" /></app-secret></app-field>
       <p class="form-error" *ngIf="passwordError" role="alert">{{ passwordError }}</p><button class="btn primary">Change password</button><p class="muted">Changing it signs you out everywhere else.</p></form>
     <section class="narrow"><h2>Sign out</h2><div class="actions"><button type="button" class="btn" (click)="signOut(false)">Sign out</button><button type="button" class="btn" (click)="signOut(true)">Sign out on all devices</button></div></section>`,
 })

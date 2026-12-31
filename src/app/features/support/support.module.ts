@@ -56,10 +56,10 @@ export class NewTicketComponent {
 
 @Component({
   template: `
-    <ng-container *ngIf="ticket as t; else wait"><div class="section-head"><div><h1>{{ t.subject }}</h1><p class="muted">{{ t.ticketNumber }}<ng-container *ngIf="t.order">. <a [routerLink]="['/orders', t.order]">View order</a></ng-container></p></div><app-status [value]="t.status"></app-status></div>
-      <ol class="thread"><li *ngFor="let m of t.messages" [class.ours]="m.senderType === 'customer'"><p class="prose">{{ m.body }}</p><div class="photo-row" *ngIf="m.attachments.length"><a *ngFor="let i of m.attachments" [href]="i | file" target="_blank" rel="noopener"><app-photo [url]="i" alt="Attached image" [seed]="i"></app-photo></a></div><small class="muted">{{ m.senderType === 'customer' ? 'You' : 'Store support' }}, {{ m.sentAt | date: 'd MMM, h:mm a' }}</small></li></ol>
+    <ng-container *ngIf="ticket as t; else wait"><div class="section-head"><div><h1>{{ t.subject }}</h1><p class="muted">{{ t.ticketNumber }}<ng-container *ngIf="t.order">. <a class="btn small" [routerLink]="['/orders', t.order]">View order</a></ng-container></p></div><app-status [value]="t.status"></app-status></div>
+      <ol class="thread"><li *ngFor="let m of t.messages" [class.ours]="m.senderType === 'customer'"><p class="prose">{{ m.body }}</p><div class="photo-row" *ngIf="m.attachments.length"><app-zoom-photo *ngFor="let i of m.attachments; let n = index" [url]="i" name="Attached image" [images]="m.attachments" [index]="n"></app-zoom-photo></div><small class="muted">{{ m.senderType === 'customer' ? 'You' : 'Store support' }}, {{ m.sentAt | date: 'd MMM, h:mm a' }}</small></li></ol>
       <form class="narrow" *ngIf="t.status !== 'closed'; else closed" (ngSubmit)="reply()"><app-field label="Reply"><textarea rows="4" name="text" maxlength="5000" [(ngModel)]="text"></textarea></app-field><button class="btn primary" [disabled]="busy || !text.trim()">Send reply</button></form>
-      <ng-template #closed><p>This conversation is closed. <a routerLink="/support/new">Ask a new question</a></p></ng-template></ng-container>
+      <ng-template #closed><p>This conversation is closed. <a class="btn small" routerLink="/support/new">Ask a new question</a></p></ng-template></ng-container>
     <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader></ng-template>`,
 })
 export class TicketComponent implements OnInit {

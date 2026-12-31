@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  storeName: 'Haat',
+  storeName: 'UrbanCart',
   // The dev server forwards /api and /uploads to the backend (see proxy.conf.json).
   // In production, serve both from the same domain or set full URLs here.
   apiUrl: '/api',

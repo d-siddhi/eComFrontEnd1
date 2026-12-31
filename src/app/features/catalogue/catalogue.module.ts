@@ -11,7 +11,7 @@ import { ProductComponent } from './product.component';
     <div class="wrap page"><div class="card"><h1>Categories</h1>
       <div class="category-grid" *ngIf="categories; else wait">
         <article *ngFor="let c of categories"><a class="category-tile" routerLink="/products" [queryParams]="{ category: c.slug }"><app-photo [url]="c.imageUrl" [seed]="c.name"></app-photo><strong>{{ c.name }}</strong></a>
-          <ul *ngIf="c.children?.length"><li *ngFor="let s of c.children"><a routerLink="/products" [queryParams]="{ category: s.slug }">{{ s.name }}</a></li></ul></article>
+          <ul *ngIf="c.children?.length"><li *ngFor="let s of c.children"><a class="chip" routerLink="/products" [queryParams]="{ category: s.slug }">{{ s.name }}</a></li></ul></article>
         <app-empty *ngIf="!categories.length" title="No categories yet"></app-empty></div>
       <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader></ng-template></div></div>`,
 })

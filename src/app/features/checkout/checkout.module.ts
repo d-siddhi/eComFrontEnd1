@@ -43,7 +43,7 @@ function newKey(): string {
               <p class="form-error" *ngIf="q.couponError">{{ q.couponError }}. <a routerLink="/cart">Change it in your cart</a></p>
               <p class="form-error" *ngIf="error" role="alert">{{ error }}</p>
               <button type="button" class="btn primary cta large" [disabled]="busy || !q.canCheckout || !canPay(q)" (click)="place()">{{ placing ? 'Placing order' : payment === 'online' && q.totals.grandTotal > 0 ? 'Place order and pay' : 'Place order' }}</button>
-              <a routerLink="/cart">Edit cart</a></ng-container>
+              <a class="btn" routerLink="/cart">Edit cart</a></ng-container>
             <ng-template #pickAddress><p>{{ error || (busy ? 'Working out your total' : 'Add a delivery address to see your total.') }}</p><button type="button" class="btn" *ngIf="error" (click)="refresh()">Try again</button></ng-template></aside>
         </div>
       </ng-container>

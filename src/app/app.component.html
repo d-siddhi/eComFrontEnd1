@@ -9,3 +9,4 @@
   </div>
 </div>
 <app-confirm *ngIf="feedback.question$ | async as q" [question]="q"></app-confirm>
+<app-image-viewer *ngIf="photos.view$ | async as v" [images]="v.images" [index]="v.index" [name]="v.name" (indexChange)="v.moved && v.moved($event)" (closed)="photos.close()"></app-image-viewer>

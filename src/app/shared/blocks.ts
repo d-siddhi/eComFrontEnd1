@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { humanize } from '../core/constants';
+import { PhotosService } from '../core/photos.service';
 import { Pagination, Product, StatusEvent, Totals } from '../core/models';
 
 export function percentOff(p: Product): number {
@@ -7,22 +8,30 @@ export function percentOff(p: Product): number {
   return was > p.price ? Math.floor(100 - (p.price / was) * 100) : 0;
 }
 
+/** Every photo of a product, the main one first. */
+export function photosOf(p: Product): string[] {
+  return [...new Set([...(p.images ?? [])].sort((a, b) => Number(!!b.isPrimary) - Number(!!a.isPrimary)).map((i) => i.url))];
+}
+
 @Component({
   selector: 'app-product-card', changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="product-card" [routerLink]="['/products', product.slug]">
-      <app-photo [url]="image" [alt]="''" [seed]="product.name"></app-photo>
+      <app-moving-photo [images]="images" [name]="product.name"></app-moving-photo>
       <span class="brand" *ngIf="product.brand">{{ product.brand.name }}</span>
       <span class="name">{{ product.name }}</span>
       <app-stars *ngIf="product.ratingCount" [value]="product.ratingAverage" [count]="product.ratingCount"></app-stars>
       <span class="price">{{ product.price | money }} <ng-container *ngIf="off >= 1"><s>{{ product.compareAtPrice | money }}</s> <em>{{ off }}% off</em></ng-container></span>
       <span class="stock-note" *ngIf="product.inStock === false">Out of stock</span>
       <span class="stock-note few" *ngIf="product.availableQuantity > 0 && product.availableQuantity <= 5">Only {{ product.availableQuantity }} left</span>
-    </a>`,
+    </a>
+    <button type="button" class="zoom-button" *ngIf="images.length" (click)="photos.open(images, product.name)" [attr.aria-label]="'Zoom photos of ' + product.name"><app-icon name="zoom" [size]="18"></app-icon></button>`,
 })
-export class ProductCardComponent {
+export class ProductCardComponent implements OnChanges {
   @Input() product!: Product;
-  get image(): string | undefined { return (this.product.images?.find((i) => i.isPrimary) ?? this.product.images?.[0])?.url; }
+  images: string[] = [];
+  constructor(public photos: PhotosService) {}
+  ngOnChanges(): void { this.images = photosOf(this.product); }
   get off(): number { return percentOff(this.product); }
 }
 

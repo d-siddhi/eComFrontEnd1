@@ -9,8 +9,8 @@ import { FormPanel } from '../../shared/dialogs';
 
 @Component({
   template: `
-    <ng-container *ngIf="request as r; else wait"><nav class="crumbs"><a routerLink="/admin/returns">Returns</a></nav>
-      <div class="section-head"><div><h1>{{ r.returnNumber }}</h1><p class="muted">{{ r.type | label }} requested {{ r.createdAt | date: 'd MMMM y' }}. <a *ngIf="seesOrders" [routerLink]="['/admin/orders', r.order]">View order</a></p></div><app-status [value]="r.status"></app-status></div>
+    <ng-container *ngIf="request as r; else wait"><nav class="crumbs"><app-icon name="left" [size]="14"></app-icon><a routerLink="/admin/returns">Returns</a></nav>
+      <div class="section-head"><div><h1>{{ r.returnNumber }}</h1><p class="muted">{{ r.type | label }} requested {{ r.createdAt | date: 'd MMMM y' }}. <a class="btn small" *ngIf="seesOrders" [routerLink]="['/admin/orders', r.order]">View order</a></p></div><app-status [value]="r.status"></app-status></div>
       <div class="actions" *ngIf="canDecide && deciding"><button type="button" class="btn primary" (click)="decide('approved', 'Approve return', false)">Approve</button><button type="button" class="btn" *ngIf="r.status === 'requested'" (click)="run(api.patch('/returns/' + r._id + '/decision', { decision: 'under_review' }))">Start review</button><button type="button" class="btn" *ngIf="r.status !== 'info_requested'" (click)="decide('info_requested', 'Ask for more information', true)">Ask for information</button><button type="button" class="btn" (click)="decide('rejected', 'Reject return', true)">Reject</button></div>
       <div class="actions" *ngIf="r.status === 'approved' && canReceive"><button type="button" class="btn primary" (click)="run(api.patch('/returns/' + r._id + '/received', {}))">Mark as received</button></div>
       <div class="actions" *ngIf="r.status === 'inspected' && r.type === 'replacement' && canReplace"><button type="button" class="btn primary" (click)="replace()">Send replacement</button></div>
@@ -19,7 +19,7 @@ import { FormPanel } from '../../shared/dialogs';
       <form class="panel" *ngIf="r.status === 'item_received' && canInspect" (ngSubmit)="inspect()"><h2>Inspection</h2><p class="muted">Accepted units are refunded or replaced. Only restocked units go back on sale.</p>
         <fieldset class="fields" *ngFor="let c of checks; let n = index"><legend>{{ c.name }}</legend><app-field class="half" label="Accepted"><input type="number" min="0" [max]="c.quantity" [name]="'a' + n" [(ngModel)]="c.acceptedQuantity" /></app-field><app-field class="half" label="Back to stock"><input type="number" min="0" [max]="c.quantity" [name]="'s' + n" [(ngModel)]="c.restockQuantity" /></app-field><app-field label="Condition"><input [name]="'c' + n" [(ngModel)]="c.condition" /></app-field></fieldset>
         <p class="form-error" *ngIf="problem" role="alert">{{ problem }}</p><button class="btn primary" [disabled]="busy">Save inspection</button></form>
-      <h2>What the customer said</h2><p class="prose">{{ r.description || 'No description' }}</p><div class="photo-row" *ngIf="r.images.length"><a *ngFor="let i of r.images" [href]="i | file" target="_blank" rel="noopener"><app-photo [url]="i" alt="Photo from the customer" [seed]="i"></app-photo></a></div>
+      <h2>What the customer said</h2><p class="prose">{{ r.description || 'No description' }}</p><div class="photo-row" *ngIf="r.images.length"><app-zoom-photo *ngFor="let i of r.images; let n = index" [url]="i" name="Photo from the customer" [images]="r.images" [index]="n"></app-zoom-photo></div>
       <h2>History</h2><app-timeline [events]="r.statusHistory"></app-timeline></ng-container>
     <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader></ng-template><app-form-panel *ngIf="panel" [panel]="panel" (closed)="panel = undefined" (saved)="panel = undefined; load()"></app-form-panel>`,
 })

@@ -6,6 +6,7 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
 import { ROLES } from '../core/constants';
+import { PhotosService } from '../core/photos.service';
 import { FeedbackService } from '../core/feedback.service';
 import { Category } from '../core/models';
 import { canApply } from './account-layout.component';
@@ -17,7 +18,7 @@ import { canApply } from './account-layout.component';
     <header class="store-header">
       <div class="wrap bar">
         <button type="button" class="icon-btn only-small" (click)="menu = !menu" [attr.aria-expanded]="menu" aria-label="Menu"><app-icon [name]="menu ? 'close' : 'menu'"></app-icon></button>
-        <a class="wordmark" routerLink="/">{{ storeName }}</a>
+        <a class="wordmark" routerLink="/" [attr.aria-label]="storeName"><app-logo></app-logo></a>
         <form class="search" role="search" (ngSubmit)="search()">
           <select name="in" [(ngModel)]="category" aria-label="Search in"><option value="">All</option><option *ngFor="let c of categories" [value]="c.slug">{{ c.name }}</option></select>
           <input type="search" name="q" [(ngModel)]="q" placeholder="Search for products, brands and more" aria-label="Search products" />
@@ -57,7 +58,7 @@ import { canApply } from './account-layout.component';
           <ng-container *ngIf="auth.user$ | async; else visitor"><a routerLink="/profile">Your account</a><button type="button" class="link" (click)="signOut()">Sign out</button></ng-container>
           <ng-template #visitor><a routerLink="/auth/login">Sign in</a><a routerLink="/auth/register">Create account</a></ng-template><a routerLink="/wishlist">Wishlist</a><a routerLink="/cart">Cart</a></nav>
       </div>
-      <div class="footer-end"><strong class="wordmark">{{ storeName }}</strong></div>
+      <div class="footer-end"><span class="wordmark" role="img" [attr.aria-label]="storeName"><app-logo></app-logo></span><button type="button" class="link" (click)="photos.toggle()">{{ (photos.moving$ | async) ? 'Stop photos changing' : 'Let photos change' }}</button></div>
     </footer>`,
 })
 export class StoreLayoutComponent implements OnInit {
@@ -71,7 +72,7 @@ export class StoreLayoutComponent implements OnInit {
   work: { url: string; label: string; icon: string }[] = [];
   roles = '';
   showsOrders = true;
-  constructor(public auth: AuthService, public cart: CartService, private api: ApiService, private router: Router, private feedback: FeedbackService) {}
+  constructor(public photos: PhotosService, public auth: AuthService, public cart: CartService, private api: ApiService, private router: Router, private feedback: FeedbackService) {}
 
   ngOnInit(): void {
     this.auth.user$.subscribe(() => this.buildMenus());

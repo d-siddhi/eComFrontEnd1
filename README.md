@@ -1,4 +1,4 @@
-# Haat storefront and admin
+# UrbanCart storefront and admin
 
 Angular 14 interface for the store API in `../eComBackEnd`. It covers the customer shop, the seller and delivery areas, and the staff admin area.
 

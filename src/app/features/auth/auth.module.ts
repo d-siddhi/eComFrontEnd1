@@ -28,7 +28,7 @@ export class AuthFrameComponent {
       <p class="notice" *ngIf="buying">Sign in or create an account to buy. We will put your choice in your cart.</p>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <app-field label="Email" [control]="form.controls.email"><input type="email" formControlName="email" autocomplete="email" /></app-field>
-        <app-field label="Password" [control]="form.controls.password"><input type="password" formControlName="password" autocomplete="current-password" /></app-field>
+        <app-field label="Password" [control]="form.controls.password"><app-secret><input type="password" formControlName="password" autocomplete="current-password" /></app-secret></app-field>
         <p class="form-error" *ngIf="error" role="alert">{{ error }}</p>
         <button class="btn primary large" [disabled]="busy">{{ busy ? 'Signing in' : 'Sign in' }}</button>
       </form>
@@ -65,7 +65,7 @@ export class LoginComponent {
           <app-field class="half" label="Last name" [optional]="true" [control]="form.controls.lastName"><input formControlName="lastName" autocomplete="family-name" /></app-field>
           <app-field label="Email" [control]="form.controls.email"><input type="email" formControlName="email" autocomplete="email" /></app-field>
           <app-field label="Phone" [optional]="true" [control]="form.controls.phone"><input type="tel" formControlName="phone" autocomplete="tel" /></app-field>
-          <app-field label="Password" [hint]="hint" [control]="form.controls.password"><input type="password" formControlName="password" autocomplete="new-password" /></app-field>
+          <app-field label="Password" [hint]="hint" [control]="form.controls.password"><app-secret><input type="password" formControlName="password" autocomplete="new-password" /></app-secret></app-field>
           <label class="check"><input type="checkbox" formControlName="marketingOptIn" /> Email me about offers</label>
         </div>
         <p class="form-error" *ngIf="error" role="alert">{{ error }}</p>
@@ -104,7 +104,7 @@ export class RegisterComponent {
       <ng-template #ask><p>Enter your email and we will send you a link to choose a new password.</p>
         <form (ngSubmit)="submit()" novalidate><app-field label="Email" [control]="email"><input type="email" [formControl]="email" autocomplete="email" /></app-field>
           <p class="form-error" *ngIf="error" role="alert">{{ error }}</p><button class="btn primary large" [disabled]="busy">Send reset link</button></form></ng-template>
-      <p><a routerLink="/auth/login">Back to sign in</a></p>
+      <p><a class="btn" routerLink="/auth/login">Back to sign in</a></p>
     </app-auth-frame>`,
 })
 export class ForgotPasswordComponent {
@@ -125,7 +125,7 @@ export class ForgotPasswordComponent {
   template: `
     <app-auth-frame heading="Choose a new password">
       <form *ngIf="token; else broken" (ngSubmit)="submit()" novalidate>
-        <app-field label="New password" [hint]="hint" [control]="password"><input type="password" [formControl]="password" autocomplete="new-password" /></app-field>
+        <app-field label="New password" [hint]="hint" [control]="password"><app-secret><input type="password" [formControl]="password" autocomplete="new-password" /></app-secret></app-field>
         <p class="form-error" *ngIf="error" role="alert">{{ error }}</p><button class="btn primary large" [disabled]="busy">Save new password</button></form>
       <ng-template #broken><p>This link is incomplete. Open the link in your email again, or request a new one.</p></ng-template>
       <p><a routerLink="/auth/forgot-password">Request a new link</a></p>

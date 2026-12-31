@@ -5,14 +5,16 @@ import { RouterModule } from '@angular/router';
 import { AddressFormComponent } from './address-form.component';
 import { EmptyComponent, LoaderComponent, PagerComponent, ProductCardComponent, ProgressComponent, ShelfComponent, TimelineComponent, TotalsComponent } from './blocks';
 import { ConfirmComponent, DialogComponent, FormPanelComponent } from './dialogs';
-import { ChecklistComponent, FieldComponent, FieldsComponent, ImageInputComponent, PickerComponent } from './inputs';
+import { ImageViewerComponent } from './image-viewer.component';
+import { MovingPhotoComponent, ZoomPhotoComponent } from './photos.component';
+import { ChecklistComponent, FieldComponent, FieldsComponent, ImageInputComponent, PickerComponent, SecretComponent } from './inputs';
 import { FilePipe, LabelPipe, MoneyPipe, OptionsPipe } from './pipes';
-import { IconComponent, PhotoComponent, StarsComponent, StatusComponent } from './visuals';
+import { IconComponent, LogoComponent, PhotoComponent, StarsComponent, StatusComponent } from './visuals';
 
 const PARTS = [
   AddressFormComponent, EmptyComponent, LoaderComponent, PagerComponent, ProductCardComponent, ProgressComponent, ShelfComponent, TimelineComponent, TotalsComponent,
-  ConfirmComponent, DialogComponent, FormPanelComponent, ChecklistComponent, FieldComponent, FieldsComponent, ImageInputComponent, PickerComponent,
-  FilePipe, LabelPipe, MoneyPipe, OptionsPipe, IconComponent, PhotoComponent, StarsComponent, StatusComponent,
+  ImageViewerComponent, MovingPhotoComponent, ZoomPhotoComponent, ConfirmComponent, DialogComponent, FormPanelComponent, ChecklistComponent, FieldComponent, FieldsComponent, ImageInputComponent, PickerComponent, SecretComponent,
+  FilePipe, LabelPipe, MoneyPipe, OptionsPipe, IconComponent, LogoComponent, PhotoComponent, StarsComponent, StatusComponent,
 ];
 
 @NgModule({

@@ -10,8 +10,8 @@ import { ResourcesService } from './resources.service';
 
 @Component({
   template: `
-    <ng-container *ngIf="order as o; else wait"><nav class="crumbs"><a routerLink="/admin/orders">Orders</a></nav>
-      <div class="section-head"><div><h1>{{ o.orderNumber }}</h1><p class="muted">Placed {{ o.createdAt | date: "d MMMM y 'at' h:mm a" }}</p></div><div class="inline"><a *ngIf="invoiced" [routerLink]="['/orders', o._id, 'invoice']">Invoice</a><app-status [value]="o.status"></app-status></div></div>
+    <ng-container *ngIf="order as o; else wait"><nav class="crumbs"><app-icon name="left" [size]="14"></app-icon><a routerLink="/admin/orders">Orders</a></nav>
+      <div class="section-head"><div><h1>{{ o.orderNumber }}</h1><p class="muted">Placed {{ o.createdAt | date: "d MMMM y 'at' h:mm a" }}</p></div><div class="inline"><a class="btn small" *ngIf="invoiced" [routerLink]="['/orders', o._id, 'invoice']">Invoice</a><app-status [value]="o.status"></app-status></div></div>
       <app-progress [status]="o.status"></app-progress>
       <div class="actions" *ngIf="canProcess"><button type="button" class="btn primary" *ngFor="let s of steps" [disabled]="busy || (s === 'confirmed' && unpaid)" (click)="move(s)">Mark as {{ name(s).toLowerCase() }}</button>
         <button type="button" class="btn primary" *ngIf="o.status === 'packed' && !o.shipment" (click)="ship()">Create shipment</button><button type="button" class="btn primary" *ngIf="shipmentOpen" (click)="panel = resources.shipmentStatusPanel(o.shipment)">Update shipment</button><button type="button" class="btn" *ngIf="shipmentOpen" (click)="panel = resources.shipmentDetailsPanel(o.shipment)">Edit tracking</button><button type="button" class="btn" *ngIf="shipmentOpen" (click)="panel = resources.partnerPanel(o.shipment)">{{ o.shipment?.deliveryPartner ? 'Change delivery partner' : 'Assign delivery partner' }}</button>

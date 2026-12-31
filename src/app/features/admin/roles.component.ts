@@ -11,7 +11,7 @@ interface Rule { key: string; group: string; label: string; }
     <ng-container *ngIf="current as c; else wait">
       <div class="roles"><nav aria-label="Roles"><button type="button" *ngFor="let r of roles" [class.on]="r === c" [attr.aria-pressed]="r === c" (click)="current = r"><span>{{ r.label }}</span><b>{{ r.people }}</b><span class="sr">{{ r.people === 1 ? 'person' : 'people' }}</span></button></nav>
         <section><h2>{{ c.label }}</h2><p>{{ c.description }}.</p>
-          <p><a routerLink="/admin/users" [queryParams]="{ role: c.role }">{{ c.people === 1 ? 'See 1 person' : 'See ' + c.people + ' people' }}</a></p>
+          <p><a class="btn small" routerLink="/admin/users" [queryParams]="{ role: c.role }">{{ c.people === 1 ? 'See 1 person' : 'See ' + c.people + ' people' }}</a></p>
           <p class="notice" *ngIf="!c.permissions.length">No extra permissions: browsing, the wishlist, the cart and support are open to every account.</p>
           <ng-container *ngFor="let g of groups"><ng-container *ngIf="allowed(g).length"><h3>{{ g }}</h3><ul><li *ngFor="let p of allowed(g)"><app-icon name="check" [size]="18"></app-icon> {{ p.label }}</li></ul></ng-container></ng-container></section></div></ng-container>
     <ng-template #wait><app-loader [error]="error" (retry)="load()"></app-loader></ng-template>`,

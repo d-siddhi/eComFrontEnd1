@@ -37,6 +37,21 @@ export class FieldComponent {
   get error(): string { return controlError(this.control); }
 }
 
+/** Wraps a password input with a button that shows or hides what was typed. */
+@Component({
+  selector: 'app-secret',
+  template: `<ng-content></ng-content>
+    <button type="button" class="icon-btn" (click)="toggle()" [attr.aria-label]="shown ? 'Hide password' : 'Show password'" [title]="shown ? 'Hide password' : 'Show password'"><app-icon [name]="shown ? 'eyeOff' : 'eye'"></app-icon></button>`,
+})
+export class SecretComponent {
+  shown = false;
+  constructor(private host: ElementRef<HTMLElement>) {}
+  toggle(): void {
+    this.shown = !this.shown;
+    this.host.nativeElement.querySelector('input')!.type = this.shown ? 'text' : 'password';
+  }
+}
+
 abstract class ValueInput<T> implements ControlValueAccessor {
   value!: T;
   disabled = false;
@@ -55,7 +70,7 @@ abstract class ValueInput<T> implements ControlValueAccessor {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ImageInputComponent), multi: true }],
   template: `
     <div class="image-input">
-      <div class="thumb" *ngFor="let u of urls; let i = index"><app-photo [url]="u" alt="Uploaded image" [seed]="u"></app-photo>
+      <div class="thumb" *ngFor="let u of urls; let i = index"><app-zoom-photo [url]="u" name="Uploaded image" [images]="urls" [index]="i"></app-zoom-photo>
         <button type="button" class="icon-btn" (click)="removeAt(i)" aria-label="Remove image"><app-icon name="close" [size]="14"></app-icon></button></div>
       <label class="thumb add" *ngIf="urls.length < limit" [class.busy]="busy">
         <input type="file" accept="image/jpeg,image/png,image/webp" [multiple]="multiple" (change)="pick($event)" [disabled]="busy" />
@@ -180,7 +195,7 @@ export class PickerComponent extends ValueInput<any> implements OnInit {
               <select *ngSwitchCase="'select'" [formControlName]="f.key"><option value="">{{ f.required ? 'Choose' : 'None' }}</option><option *ngFor="let o of stream(f) | async" [ngValue]="o.value">{{ o.label }}</option></select>
               <input *ngSwitchCase="'number'" type="number" step="any" [formControlName]="f.key" />
               <input *ngSwitchCase="'datetime'" type="datetime-local" [formControlName]="f.key" />
-              <input *ngSwitchCase="'password'" type="password" autocomplete="new-password" [formControlName]="f.key" />
+              <app-secret *ngSwitchCase="'password'"><input type="password" autocomplete="new-password" [formControlName]="f.key" /></app-secret>
               <input *ngSwitchDefault [type]="f.type === 'email' || f.type === 'date' ? f.type : 'text'" [formControlName]="f.key" />
             </ng-container>
           </app-field>

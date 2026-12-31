@@ -13,7 +13,7 @@ import { SharedModule } from '../../shared/shared.module';
       <ng-container *ngIf="loaded && (cart.cart$ | async) as c; else wait">
         <div class="with-summary" *ngIf="c.items.length; else empty">
           <ul class="lines" [class.busy]="busy">
-            <li *ngFor="let i of c.items; trackBy: byId"><app-photo [url]="i.product?.imageUrl" [seed]="i.product?.name || ''"></app-photo>
+            <li *ngFor="let i of c.items; trackBy: byId"><app-zoom-photo [url]="i.product?.imageUrl" [name]="i.product?.name || ''"></app-zoom-photo>
               <div class="line-text"><a *ngIf="i.product; else gone" [routerLink]="['/products', i.product.slug]"><strong>{{ i.product.name }}</strong></a><ng-template #gone><strong>Withdrawn product</strong></ng-template>
                 <span class="muted" *ngIf="i.variant">{{ i.variant.attributes | options }}</span><span class="muted">{{ i.unitPrice | money: c.currency }} each</span>
                 <span class="saving" *ngIf="i.promotion">{{ i.promotion }}: −{{ i.promotionDiscount | money: c.currency }}</span>

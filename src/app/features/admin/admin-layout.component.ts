@@ -11,10 +11,10 @@ import { Area, GROUPS } from './pages';
 @Component({
   selector: 'app-area-layout',
   template: `
-    <div class="admin"><aside class="admin-side" [class.open]="menu"><a class="wordmark" [routerLink]="area.url">{{ storeName }} <small>{{ area.name }}</small></a>
+    <div class="admin"><aside class="admin-side" [class.open]="menu"><a class="wordmark" [routerLink]="area.url" [attr.aria-label]="storeName + ' ' + area.name"><app-logo></app-logo> <small>{{ area.name }}</small></a>
         <nav [attr.aria-label]="area.name"><ng-container *ngFor="let g of groups"><h2 *ngIf="g.name">{{ g.name }}</h2><a *ngFor="let p of g.pages" [routerLink]="area.url + (p.path && '/' + p.path)" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !p.path }"><app-icon [name]="p.icon" [size]="18"></app-icon>{{ p.label }}</a></ng-container></nav></aside>
       <div class="admin-main"><header><button type="button" class="icon-btn only-small" (click)="menu = !menu" [attr.aria-expanded]="menu" aria-label="Menu"><app-icon [name]="menu ? 'close' : 'menu'"></app-icon></button>
-          <span class="muted grow">{{ auth.user?.firstName }} {{ auth.user?.lastName }}</span><span class="muted wide-only">{{ roles }}</span><a routerLink="/">View store</a><button type="button" class="link" (click)="signOut()">Sign out</button></header>
+          <span class="muted grow">{{ auth.user?.firstName }} {{ auth.user?.lastName }}</span><span class="muted wide-only">{{ roles }}</span><a class="btn small" routerLink="/">View store</a><button type="button" class="link" (click)="signOut()">Sign out</button></header>
         <main><router-outlet></router-outlet></main></div></div>`,
 })
 export class AreaLayoutComponent {

@@ -9,6 +9,7 @@ export const REPORTS: Permission[] = ['reports.sales', 'reports.orders', 'report
 /** Menu, routes and access in one place. The permissions match the backend routes. */
 export const ADMIN_PAGES: AreaPage[] = [
   { path: '', label: 'Overview', icon: 'home', group: '', can: ['admin.access'] },
+  { path: 'dashboard', label: 'Dashboard', icon: 'chart', group: '', can: ['dashboard.view'] },
   { path: 'orders', label: 'Orders', icon: 'box', group: 'Sales', can: ['orders.view'], resource: 'orders' },
   { path: 'shipments', label: 'Shipments', icon: 'truck', group: 'Sales', can: ['shipments.manage'], resource: 'shipments' },
   { path: 'returns', label: 'Returns', icon: 'undo', group: 'Sales', can: ['returns.view'], resource: 'returns' },
